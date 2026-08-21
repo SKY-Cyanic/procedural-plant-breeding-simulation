@@ -1,0 +1,280 @@
+@import "tailwindcss";
+
+@theme {
+  /* NVIDIA-design surface tokens */
+  --color-ink: #000000;
+  --color-canvas: #ffffff;
+  --color-surface-dark: #000000;
+  --color-surface-soft: #f7f7f7;
+  --color-surface-elevated: #1a1a1a;
+  --color-hairline: #cccccc;
+  --color-hairline-strong: #5e5e5e;
+  --color-body: #1a1a1a;
+  --color-mute: #757575;
+  --color-stone: #898989;
+  --color-ash: #a7a7a7;
+  --color-nv-green: #76b900;
+  --color-nv-green-dark: #5a8d00;
+  --color-nv-green-pale: #bff230;
+
+  --font-sans: "Inter", Arial, Helvetica, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+html, body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  background-color: #ffffff;
+  color: #1a1a1a;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* NVIDIA-style selection: no rounded edges, sharp */
+::selection {
+  background: #76b900;
+  color: #000000;
+}
+
+/* Scrollbar: minimal, angular */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #f7f7f7;
+}
+::-webkit-scrollbar-thumb {
+  background: #5e5e5e;
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #76b900;
+}
+
+/* NVIDIA angular: enforce 2px max radius on interactive surfaces */
+.nv-btn {
+  border-radius: 2px;
+  font-weight: 700;
+  font-size: 14.4px;
+  letter-spacing: 0.144px;
+  line-height: 1;
+  text-transform: none;
+}
+
+.nv-btn-primary {
+  background-color: #76b900;
+  color: #000000;
+  padding: 11px 24px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 120ms ease;
+}
+.nv-btn-primary:hover:not(:disabled) { background-color: #5a8d00; }
+.nv-btn-primary:disabled {
+  background-color: #f7f7f7;
+  color: #a7a7a7;
+  cursor: not-allowed;
+}
+
+.nv-btn-outline {
+  background-color: transparent;
+  color: #000000;
+  border: 2px solid #76b900;
+  padding: 11px 13px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 120ms ease;
+}
+.nv-btn-outline:hover { background-color: rgba(118, 185, 0, 0.08); }
+
+.nv-btn-outline-on-dark {
+  background-color: transparent;
+  color: #ffffff;
+  border: 1px solid #ffffff;
+  padding: 11px 13px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.nv-btn-outline-on-dark:hover { background-color: rgba(255,255,255,0.08); }
+
+.nv-ghost-link {
+  color: #76b900;
+  font-weight: 700;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+.nv-ghost-link:hover { text-decoration: underline; }
+
+/* NVIDIA corner square signature */
+.nv-corner-square {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  background-color: #76b900;
+}
+.nv-corner-square-br {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  background-color: #76b900;
+}
+
+/* Card base (NVIDIA product-card / resource-card style) */
+.nv-card {
+  background-color: #ffffff;
+  color: #1a1a1a;
+  border: 1px solid #cccccc;
+  border-radius: 2px;
+  position: relative;
+  overflow: hidden;
+}
+.nv-card-dark {
+  background-color: #000000;
+  color: #ffffff;
+  border: 1px solid #5e5e5e;
+  border-radius: 2px;
+  position: relative;
+}
+
+/* Section rhythm */
+.nv-section {
+  padding-top: 64px;
+  padding-bottom: 64px;
+}
+@media (max-width: 768px) {
+  .nv-section { padding-top: 48px; padding-bottom: 48px; }
+}
+@media (max-width: 480px) {
+  .nv-section { padding-top: 32px; padding-bottom: 32px; }
+}
+
+/* Caption / eyebrow */
+.nv-eyebrow {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.43;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: #76b900;
+}
+
+.nv-caption {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: #757575;
+}
+
+/* Utility bar style label */
+.nv-badge {
+  background-color: #f7f7f7;
+  color: #1a1a1a;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 4px 10px;
+  border-radius: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  border: 1px solid #cccccc;
+}
+.nv-badge-danger {
+  background-color: #650b0b;
+  color: #ffffff;
+  border-color: #650b0b;
+}
+.nv-badge-warning {
+  background-color: #df6500;
+  color: #ffffff;
+  border-color: #df6500;
+}
+.nv-badge-accent {
+  background-color: #76b900;
+  color: #000000;
+  border-color: #76b900;
+}
+
+/* Pill tab (for segmented filters) */
+.nv-pill {
+  background-color: transparent;
+  color: #000000;
+  font-weight: 700;
+  font-size: 14.4px;
+  letter-spacing: 0.144px;
+  line-height: 1;
+  padding: 10px 18px;
+  border-radius: 2px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+.nv-pill:hover { border-color: #76b900; }
+.nv-pill-active {
+  background-color: #000000;
+  color: #ffffff;
+  border-color: #000000;
+}
+
+/* Input */
+.nv-input {
+  background-color: #ffffff;
+  color: #000000;
+  border: 1px solid #cccccc;
+  border-radius: 2px;
+  padding: 12px 16px;
+  height: 44px;
+  font-size: 16px;
+  font-family: inherit;
+}
+.nv-input:focus {
+  outline: none;
+  border: 2px solid #76b900;
+  padding: 11px 15px;
+}
+
+/* Hairline divider */
+.nv-hairline {
+  border-top: 1px solid #cccccc;
+}
+.nv-hairline-dark {
+  border-top: 1px solid #5e5e5e;
+}
+
+/* Mono display for numbers */
+.mono-display {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+}
+
+/* Subtle pulse for extreme deformity alerts */
+@keyframes nv-pulse-danger {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.nv-danger-pulse {
+  animation: nv-pulse-danger 1.6s ease-in-out infinite;
+}
