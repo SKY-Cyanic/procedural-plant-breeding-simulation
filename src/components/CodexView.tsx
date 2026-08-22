@@ -121,9 +121,9 @@ export const CODEX_PRESETS: CodexPreset[] = [
       ...createRandomDNA(7),
       slimeProduction: 0.9,
       mouthFormation: 0.85,
-      colorR: 0.2,
-      colorG: 0.8,
-      colorB: 0.2,
+      leafColorR: 0.2,
+      leafColorG: 0.8,
+      leafColorB: 0.2,
     })
   },
   {

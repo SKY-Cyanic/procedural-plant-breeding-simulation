@@ -47,6 +47,25 @@ export const DOMINANT_GENES: DnaKey[] = [
   'asymmetry', 'eyeFormation', 'mouthFormation', 'stemSpineDensity',
 ];
 
+export const INCOMPLETE_DOMINANT_GENES: DnaKey[] = [
+  'leafSize', 'flowerSize', 'flowerPetalLength', 'flowerPetalWidth',
+  'leafColorR', 'leafColorG', 'leafColorB', 'flowerColorR', 'flowerColorG', 'flowerColorB',
+  'stemHeight', 'branchLengthRatio', 'leafFleshy', 'crystalFormation',
+];
+
+export const CODOMINANT_GENES: DnaKey[] = [
+  'variegation', 'leafVeinPattern', 'leafVeinProminence', 'stemBarkTexture',
+  'branchSymmetry', 'leafSurface', 'flowerSymmetry', 'branchCorkiness',
+];
+
+/** Epistasis map: controller -> controlled genes (controller masks/suppresses) */
+export const EPISTASIS_MAP: Partial<Record<DnaKey, DnaKey[]>> = {
+  mutationRate: ['asymmetry', 'hypertrophy', 'tumorGrowth', 'brainLike'],
+  dormancy: ['growthSpeed', 'proliferation', 'regeneration'],
+  apicalDominance: ['branchCount', 'branchDepth', 'branchLateral', 'branchSuckering'],
+  atrophy: ['hypertrophy', 'proliferation'],
+};
+
 export function createRandomDNA(seed?: number): DNA {
   const rng = seed !== undefined ? seededRandom(seed) : Math.random;
   

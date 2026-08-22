@@ -1,5 +1,6 @@
 import { DNA, DnaKey, Plant, BreedingResult } from './types';
-import { DNA_KEYS, DOMINANT_GENES, createRandomDNA } from './dna';
+import { DNA_KEYS, DOMINANT_GENES, INCOMPLETE_DOMINANT_GENES, CODOMINANT_GENES, EPISTASIS_MAP, createRandomDNA } from './dna';
+import { calculateFitnessScore } from './lib/fitness';
 
 export function breedPlants(parent1: Plant, parent2: Plant): BreedingResult {
   const p1 = parent1.dna;
@@ -15,10 +16,22 @@ export function breedPlants(parent1: Plant, parent2: Plant): BreedingResult {
     Math.abs(p1.mutationRate - p2.mutationRate) * 0.5;
   const mutationIntensity = 1 + combinedMutationRate * 3;
 
+  // Precompute epistasis suppressors for this cross
+  const epistaticSuppressed = new Set<DnaKey>();
+  for (const [controller, controlled] of Object.entries(EPISTASIS_MAP) as [DnaKey, DnaKey[]][]) {
+    const controllerHigh = p1[controller] > 0.7 || p2[controller] > 0.7;
+    if (controllerHigh && Math.random() < 0.5) {
+      for (const c of controlled) epistaticSuppressed.add(c);
+    }
+  }
+
   for (const key of DNA_KEYS) {
     const v1 = p1[key];
     const v2 = p2[key];
     const isDominant = DOMINANT_GENES.includes(key);
+    const isIncomplete = INCOMPLETE_DOMINANT_GENES.includes(key);
+    const isCodominant = CODOMINANT_GENES.includes(key);
+    const isEpistaticSuppressed = epistaticSuppressed.has(key);
     
     // Check locked genes from parents
     const isLockedP1 = parent1.lockedGenes?.includes(key);
@@ -33,6 +46,25 @@ export function breedPlants(parent1: Plant, parent2: Plant): BreedingResult {
       selectedValue = v1;
     } else if (isLockedP2) {
       selectedValue = v2;
+    } else if (isEpistaticSuppressed) {
+      // Epistasis: masked gene suppressed toward 0.3-0.5 range
+      selectedValue = 0.3 + Math.random() * 0.2;
+      recessiveGenes.push(key);
+    } else if (isIncomplete) {
+      // Incomplete dominance: blended phenotype, intermediate
+      const blendRatio = 0.45 + Math.random() * 0.1; // ~0.5 center with slight variance
+      selectedValue = v1 * blendRatio + v2 * (1 - blendRatio);
+      // slight heterosis chance
+      if (Math.random() < 0.08) selectedValue = Math.min(1, selectedValue + 0.07);
+    } else if (isCodominant) {
+      // Co-dominance: stochastic expression of both, with variegated blending + noise
+      const codomRoll = Math.random();
+      if (codomRoll < 0.4) selectedValue = v1;
+      else if (codomRoll < 0.8) selectedValue = v2;
+      else {
+        // Both expressed: create distinct patchy value with noise
+        selectedValue = (v1 + v2) / 2 + (Math.random() - 0.5) * 0.15;
+      }
     } else {
       // Crossover with dominance
       const dominanceRoll = Math.random();
@@ -260,6 +292,57 @@ export function checkSynergies(dna: DNA): string[] {
   if (dna.bioluminescence > 0.8 && dna.flowerColorB > 0.7 && dna.flowerColorR < 0.3) {
     synergies.push('생체 냉광 (Cryo-Glow)');
   }
+  // 8. 프랙탈 정점 (Fractal Apex)
+  if (dna.leafFractalDepth > 0.75 && dna.branchDepth > 0.7 && dna.leafLobing > 0.6) {
+    synergies.push('프랙탈 정점 (Fractal Apex)');
+  }
+  // 9. 점액 폭포 (Slimefall)
+  if (dna.slimeProduction > 0.75 && dna.leafFleshy > 0.6 && dna.leafOpacity < 0.6) {
+    synergies.push('점액 폭포 (Slimefall)');
+  }
+  // 10. 석화 군락 (Crystal Grove)
+  if (dna.crystalFormation > 0.7 && dna.bioluminescence > 0.4 && dna.leafWaxiness > 0.6) {
+    synergies.push('석화 군락 (Crystal Grove)');
+  }
+  // 11. 신경 덩굴 (Neural Vine)
+  if (dna.brainLike > 0.6 && dna.leafTendril > 0.5 && dna.eyeFormation > 0.4) {
+    synergies.push('신경 덩굴 (Neural Vine)');
+  }
+  // 12. 황폐화 (Witherveil)
+  if (dna.atrophy > 0.6 && dna.branchDieback > 0.5 && dna.senescence > 0.6) {
+    synergies.push('황폐화 (Witherveil)');
+  }
+  // 13. 판게아 줄기 (Pangea Stem)
+  if (dna.fasciation > 0.7 && dna.stemBaseWidth > 0.65 && dna.stemHollow > 0.5) {
+    synergies.push('판게아 줄기 (Pangea Stem)');
+  }
+  // 14. 포자 폭풍 (Spore Storm)
+  if (dna.proliferation > 0.7 && dna.flowerStench > 0.5 && dna.branchSuckering > 0.6) {
+    synergies.push('포자 폭풍 (Spore Storm)');
+  }
+  // 15. 심연의 눈 (Abyssal Eye)
+  if (dna.eyeFormation > 0.6 && dna.mouthFormation > 0.5 && dna.parasiticTendency > 0.5) {
+    synergies.push('심연의 눈 (Abyssal Eye)');
+  }
+  // 16. 고사 공명 (Arboreal Resonance) — high longevity + regeneration
+  if (dna.longevity > 0.75 && dna.regeneration > 0.7 && dna.growthSpeed > 0.5) {
+    synergies.push('고사 공명 (Arboreal Resonance)');
+  }
 
   return synergies;
+}
+
+export function calculateViability(dna: DNA, env?: import('./types').EnvironmentalFactors): { viable: boolean; fitness: number; stress: number } {
+  const fitness = calculateFitnessScore(dna);
+  const deformity = calculateDeformityScore(dna);
+  let envStress = 0;
+  if (env) {
+    envStress += Math.max(0, env.radiation - 0.5) * 0.4;
+    envStress += Math.max(0, env.toxicity - 0.5) * 0.5;
+    envStress += Math.abs(env.light - 0.5) * 0.1 + Math.abs(env.moisture - 0.5) * 0.1;
+  }
+  const stress = deformity * 0.6 + envStress;
+  // Low fitness + high deformity leads to viability chance drop, but not deterministic
+  const viable = fitness > 0.15 && stress < 0.9;
+  return { viable, fitness, stress };
 }
